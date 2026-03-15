@@ -1,0 +1,59 @@
+services:
+  mongo1:
+    image: mongo:8.2.5
+    container_name: mongo_node_1
+    healthcheck:
+      test: ["CMD-SHELL", 'mongosh --eval ''db.runCommand("ping").ok'' --quiet']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    command: ["mongod", "--replSet", "myReplicaSet", "--bind_ip_all"]
+    ports: ["27017:27017"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 3G
+    volumes:
+      - mongo_data_1:/data/db
+
+  mongo2:
+    image: mongo:8.2.5
+    container_name: mongo_node_2
+    healthcheck:
+      test: ["CMD-SHELL", 'mongosh --eval ''db.runCommand("ping").ok'' --quiet']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    command: ["mongod", "--replSet", "myReplicaSet", "--bind_ip_all"]
+    ports: ["27018:27017"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 3G
+    volumes:
+      - mongo_data_2:/data/db
+
+  mongo3:
+    image: mongo:8.2.5
+    container_name: mongo_node_3
+    healthcheck:
+      test: ["CMD-SHELL", 'mongosh --eval ''db.runCommand("ping").ok'' --quiet']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    command: ["mongod", "--replSet", "myReplicaSet", "--bind_ip_all"]
+    ports: ["27019:27017"]
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 3G
+    volumes:
+      - mongo_data_3:/data/db
+
+volumes:
+  mongo_data_1:
+  mongo_data_2:
+  mongo_data_3:

@@ -1,0 +1,72 @@
+services:
+  master:
+    image: citusdata/citus:13.0
+    container_name: citus_master
+    ports: ["5433:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    labels: ["com.citusdata.role=Master"]
+    shm_size: 2g
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 3G
+    environment: &AUTH
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - citus_master_data:/var/lib/postgresql/data
+
+  worker_1:
+    image: citusdata/citus:13.0
+    container_name: citus_worker_1
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    labels: ["com.citusdata.role=Worker"]
+    shm_size: 2g
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 3G
+    environment: *AUTH
+    depends_on:
+      master:
+        condition: service_healthy
+    volumes:
+      - citus_worker_1_data:/var/lib/postgresql/data
+
+  worker_2:
+    image: citusdata/citus:13.0
+    container_name: citus_worker_2
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    labels: ["com.citusdata.role=Worker"]
+    shm_size: 2g
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 3G
+    environment: *AUTH
+    depends_on:
+      master:
+        condition: service_healthy
+    volumes:
+      - citus_worker_2_data:/var/lib/postgresql/data
+
+volumes:
+  citus_master_data:
+  citus_worker_1_data:
+  citus_worker_2_data:
